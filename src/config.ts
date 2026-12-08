@@ -19,5 +19,5 @@ export const messages = {
   floating:
     'Olá, Isa! Estou vendo seu site e gostaria de tirar algumas dúvidas sobre a maquiagem a domicílio.',
   service: (name: string) =>
-    `Olá, Isa! Tenho interesse na *${name}* com atendimento a domicílio. Pode me informar sua disponibilidade e os detalhes para a minha data?`,
+    `Olá, Isa! Tenho interesse na *${name}* com atendimento a domicílio.`,
 }

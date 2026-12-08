@@ -18,6 +18,9 @@
 
 @layer base {
   html {
+    /* Fundo atrás da página = cor do rodapé: nada de faixa clara ao puxar além do fim */
+    background-color: var(--color-espresso);
+    overscroll-behavior-y: none;
     -webkit-tap-highlight-color: transparent;
     text-rendering: optimizeLegibility;
     -webkit-font-smoothing: antialiased;
@@ -30,6 +33,7 @@
     scroll-behavior: auto !important;
   }
   body {
+    overscroll-behavior-y: none;
     background: var(--color-linen);
     color: var(--color-espresso);
     font-family: var(--font-sans);
