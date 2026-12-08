@@ -1,5 +1,5 @@
-import { AnimatePresence, motion, useInView } from 'framer-motion'
-import { useId, useRef, useState } from 'react'
+import { AnimatePresence, motion } from 'framer-motion'
+import { useId, useState } from 'react'
 import { messages } from '../config'
 import type { Service } from '../data/services'
 import { useCanHover } from '../hooks/useCanHover'
@@ -9,21 +9,45 @@ import { RevealText } from './RevealText'
 import { WhatsAppButton } from './WhatsAppButton'
 
 export function ServiceEntry({ service, index }: { service: Service; index: number }) {
-  const ref = useRef<HTMLElement>(null)
   const canHover = useCanHover()
-  const inView = useInView(ref, { amount: 0.3 })
   const [hovered, setHovered] = useState(false)
   const [pinned, setPinned] = useState(false)
   const panelId = useId()
 
-  // Desktop: abre no hover/foco. Toque: abre quando o serviço entra na tela.
-  const open = pinned || (canHover ? hovered : inView)
+  // Desktop: abre no hover/foco. Toque: detalhes sempre visíveis, sem alterar a altura durante o scroll.
+  const open = pinned || hovered
   const flip = index % 2 === 1
   const [first, ...rest] = service.name.split(' ')
 
+  const details = (
+    <div className="max-w-lg pt-4">
+      <div className="h-px w-full bg-espresso/15" />
+      <div className="grid gap-7 pt-6 sm:grid-cols-2 sm:gap-10">
+        <div>
+          <p className="label text-taupe">O que inclui</p>
+          <ul className="mt-3 space-y-2.5">
+            {service.includes.map((item) => (
+              <li key={item} className="flex gap-3 leading-snug">
+                <span className="mt-[0.65em] h-px w-3 shrink-0 bg-clay" aria-hidden />
+                {item}
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div>
+          <p className="label text-taupe">Ocasião ideal</p>
+          <p className="mt-3 font-serif text-[1.35rem] italic leading-snug text-rose">{service.occasion}</p>
+          {service.duration && <p className="mt-3 text-sm text-taupe">Tempo médio: {service.duration}</p>}
+        </div>
+      </div>
+      <WhatsAppButton variant="quiet" message={messages.service(service.name)} className="mt-8">
+        Consultar disponibilidade no WhatsApp
+      </WhatsAppButton>
+    </div>
+  )
+
   return (
     <article
-      ref={ref}
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
       onFocus={() => setHovered(true)}
@@ -62,62 +86,45 @@ export function ServiceEntry({ service, index }: { service: Service; index: numb
         />
         <p className="mt-6 max-w-md text-[1.02rem] leading-relaxed text-taupe">{service.description}</p>
 
-        <button
-          type="button"
-          onClick={() => setPinned((v) => !v)}
-          aria-expanded={open}
-          aria-controls={panelId}
-          className="label mt-7 flex min-h-11 items-center gap-3 text-espresso"
-        >
-          <span className="relative block size-3" aria-hidden>
-            <span className="absolute inset-x-0 top-1/2 h-px bg-current" />
-            <motion.span
-              className="absolute inset-y-0 left-1/2 w-px bg-current"
-              animate={{ scaleY: open ? 0 : 1 }}
-              transition={{ duration: 0.5, ease: silk }}
-            />
-          </span>
-          {open ? 'Detalhes da produção' : 'Ver detalhes'}
-        </button>
-
-        <AnimatePresence initial={false}>
-          {open && (
-            <motion.div
-              id={panelId}
-              key="panel"
-              initial={{ height: 0, opacity: 0 }}
-              animate={{ height: 'auto', opacity: 1 }}
-              exit={{ height: 0, opacity: 0 }}
-              transition={{ duration: 0.8, ease: silk }}
-              className="overflow-hidden"
+        {canHover ? (
+          <>
+            <button
+              type="button"
+              onClick={() => setPinned((v) => !v)}
+              aria-expanded={open}
+              aria-controls={panelId}
+              className="label mt-7 flex min-h-11 items-center gap-3 text-espresso"
             >
-              <div className="max-w-lg pt-4">
-                <div className="h-px w-full bg-espresso/15" />
-                <div className="grid gap-7 pt-6 sm:grid-cols-2 sm:gap-10">
-                  <div>
-                    <p className="label text-taupe">O que inclui</p>
-                    <ul className="mt-3 space-y-2.5">
-                      {service.includes.map((item) => (
-                        <li key={item} className="flex gap-3 leading-snug">
-                          <span className="mt-[0.65em] h-px w-3 shrink-0 bg-clay" aria-hidden />
-                          {item}
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                  <div>
-                    <p className="label text-taupe">Ocasião ideal</p>
-                    <p className="mt-3 font-serif text-[1.35rem] italic leading-snug text-rose">{service.occasion}</p>
-                    {service.duration && <p className="mt-3 text-sm text-taupe">Tempo médio: {service.duration}</p>}
-                  </div>
-                </div>
-                <WhatsAppButton variant="quiet" message={messages.service(service.name)} className="mt-8">
-                  Consultar disponibilidade no WhatsApp
-                </WhatsAppButton>
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
+              <span className="relative block size-3" aria-hidden>
+                <span className="absolute inset-x-0 top-1/2 h-px bg-current" />
+                <motion.span
+                  className="absolute inset-y-0 left-1/2 w-px bg-current"
+                  animate={{ scaleY: open ? 0 : 1 }}
+                  transition={{ duration: 0.5, ease: silk }}
+                />
+              </span>
+              {open ? 'Detalhes da produção' : 'Ver detalhes'}
+            </button>
+
+            <AnimatePresence initial={false}>
+              {open && (
+                <motion.div
+                  id={panelId}
+                  key="panel"
+                  initial={{ height: 0, opacity: 0 }}
+                  animate={{ height: 'auto', opacity: 1 }}
+                  exit={{ height: 0, opacity: 0 }}
+                  transition={{ duration: 0.8, ease: silk }}
+                  className="overflow-hidden"
+                >
+                  {details}
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </>
+        ) : (
+          <div className="pt-2">{details}</div>
+        )}
       </div>
     </article>
   )

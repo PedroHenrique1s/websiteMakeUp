@@ -1,5 +1,6 @@
 import { motion, useScroll, useTransform } from 'framer-motion'
 import { messages } from '../config'
+import { useCanHover } from '../hooks/useCanHover'
 import { silk } from '../motion'
 import { RevealText } from './RevealText'
 import { WhatsAppButton } from './WhatsAppButton'
@@ -11,9 +12,12 @@ const fade = (delay: number) => ({
 })
 
 export function Hero() {
+  const canHover = useCanHover()
   const { scrollY } = useScroll()
   const imageY = useTransform(scrollY, [0, 900], [0, 90])
   const nameY = useTransform(scrollY, [0, 900], [0, -40])
+  // No toque, nada fica atrelado ao scroll: rolagem nativa e leve
+  const parallax = canHover
 
   return (
     <section id="inicio" className="gutter relative flex min-h-svh flex-col pb-10 pt-5 lg:pb-14">
@@ -28,7 +32,7 @@ export function Hero() {
 
       <div className="hero-grid flex-1">
         {/* Nome */}
-        <motion.div style={{ y: nameY }} className="area-name relative z-10 lg:self-end">
+        <motion.div style={parallax ? { y: nameY } : undefined} className="area-name relative z-10 lg:self-end">
           <motion.p {...fade(0.9)} className="label mb-4 hidden text-taupe lg:block">
             Beleza · Técnica · Cuidado
           </motion.p>
@@ -64,7 +68,7 @@ export function Hero() {
                 src="/images/isabelly.jpg"
                 alt="Retrato de Isabelly Bianchi, maquiadora"
                 fetchPriority="high"
-                style={{ y: imageY }}
+                style={parallax ? { y: imageY } : undefined}
                 initial={{ scale: 1.18 }}
                 animate={{ scale: 1.06 }}
                 transition={{ duration: 2.2, ease: silk, delay: 0.1 }}

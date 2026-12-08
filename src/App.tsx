@@ -3,11 +3,14 @@ import { Footer } from './components/Footer'
 import { FloatingWhatsApp } from './components/FloatingWhatsApp'
 import { Hero } from './components/Hero'
 import { Services } from './components/Services'
+import { useCanHover } from './hooks/useCanHover'
 import { useLenis } from './hooks/useLenis'
 
 export default function App() {
   const reduceMotion = useReducedMotion()
-  useLenis(!reduceMotion)
+  const canHover = useCanHover()
+  // Lenis só com mouse; no toque a rolagem nativa do celular já é a mais fluida
+  useLenis(canHover && !reduceMotion)
 
   return (
     <>
@@ -17,7 +20,7 @@ export default function App() {
       </main>
       <Footer />
       <FloatingWhatsApp />
-      <div className="grain" aria-hidden />
+      {canHover && <div className="grain" aria-hidden />}
     </>
   )
 }
